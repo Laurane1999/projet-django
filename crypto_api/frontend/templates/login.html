@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<h1>Connexion</h1>
+<form id="loginForm">
+    <input type="text" id="username" placeholder="Nom d'utilisateur" required>
+    <input type="password" id="password" placeholder="Mot de passe" required>
+    <button type="submit">Se connecter</button>
+</form>
+<div id="loginResult"></div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const username=document.getElementById("username").value;
+    const password=document.getElementById("password").value;
+
+    try{
+        const res=await fetch("/api/token/", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({username,password})
+        });
+        const data=await res.json();
+        if(data.access){
+            localStorage.setItem("access_token",data.access);
+            localStorage.setItem("refresh_token",data.refresh);
+            window.location.href="/wallet/";
+        } else {
+            document.getElementById("loginResult").innerHTML="<span style='color:red;'>Échec connexion</span>";
+        }
+    } catch(err){
+        console.error(err);
+        document.getElementById("loginResult").innerHTML="<span style='color:red;'>Erreur connexion</span>";
+    }
+});
+</script>
+{% endblock %}

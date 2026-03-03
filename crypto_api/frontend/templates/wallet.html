@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Wallet{% endblock %}
+{% block content %}
+<h1>Mon Wallet</h1>
+<div id="wallet"></div>
+
+<script>
+async function loadWallet(){
+    const token=localStorage.getItem("access_token");
+    if(!token){window.location.href="/login/"; return;}
+
+    try{
+        const res=await fetch("/api/wallets/", {headers:{"Authorization":`Bearer ${token}`}});
+        const data=await res.json();
+        let html="<ul>";
+        data.forEach(w=>{
+            html+=`<li>${w.crypto_name || "USD"} : ${w.balance_usd}</li>`;
+        });
+        html+="</ul>";
+        document.getElementById("wallet").innerHTML=html;
+    } catch(err){ console.error(err);}
+}
+
+loadWallet();
+setInterval(loadWallet,5000);
+</script>
+{% endblock %}

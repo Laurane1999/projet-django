@@ -1,0 +1,17 @@
+# Python
+*.pyc
+__pycache__/
+env/
+venv/
+*.pyo
+
+# Django
+*.sqlite3
+db.sqlite3
+*.log
+
+# IDEs
+.vscode/
+
+# Mac/Linux
+.DS_Store

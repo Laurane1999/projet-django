@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<h1>Créer un compte</h1>
+<form id="registerForm">
+    <input type="text" id="username" placeholder="Nom d'utilisateur" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Mot de passe" required>
+    <button type="submit">S'inscrire</button>
+</form>
+<div id="registerResult"></div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const username=document.getElementById("username").value;
+    const email=document.getElementById("email").value;
+    const password=document.getElementById("password").value;
+
+    try{
+        const res=await fetch("/api/users/", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({username,email,password})
+        });
+        const data=await res.json();
+        if(res.status===201){
+            document.getElementById("registerResult").innerHTML="<span style='color:green;'>Compte créé !</span>";
+            setTimeout(()=>window.location.href="/login/",1500);
+        } else {
+            document.getElementById("registerResult").innerHTML="<span style='color:red;'>"+JSON.stringify(data)+"</span>";
+        }
+    } catch(err){
+        console.error(err);
+        document.getElementById("registerResult").innerHTML="<span style='color:red;'>Erreur inscription</span>";
+    }
+});
+</script>
+{% endblock %}

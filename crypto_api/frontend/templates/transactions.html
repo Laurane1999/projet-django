@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<h1>Effectuer une transaction</h1>
+<form id="txForm">
+    <input type="text" id="crypto" placeholder="Crypto (ex: BTC)" required><br>
+    <input type="number" id="amount" placeholder="Montant" step="0.0001" required><br>
+    <input type="number" id="price" placeholder="Prix en USD" step="0.01" required><br>
+    <select id="type">
+        <option value="BUY">ACHAT</option>
+        <option value="SELL">VENTE</option>
+        <option value="TRANSFER">TRANSFERT</option>
+    </select><br>
+    <input type="number" id="target_user" placeholder="Utilisateur cible (TRANSFERT)"><br>
+    <button type="submit">Valider</button>
+</form>
+<div id="txResult"></div>
+
+<script>
+document.getElementById("txForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem("access_token");
+    if(!token){ alert("Connectez-vous !"); window.location.href="/login/"; return; }
+
+    const type = document.getElementById("type").value;
+    const targetUser = document.getElementById("target_user").value;
+    if(type==="TRANSFER" && !targetUser){ alert("Indiquez l'utilisateur cible !"); return; }
+
+    const amount = parseFloat(document.getElementById("amount").value);
+    if(amount<=0){ alert("Montant > 0"); return; }
+
+    const body = {
+        crypto_name: document.getElementById("crypto").value,
+        amount: amount,
+        price_usd: parseFloat(document.getElementById("price").value),
+        transaction_type: type,
+        target_user: targetUser || null
+    };
+
+    try{
+        const res = await fetch("/api/transactions/", {
+            method:"POST",
+            headers: {
+                "Content-Type":"application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if(res.ok){
+            document.getElementById("txResult").innerHTML = `<span style="color:green;">Transaction réussie !</span>`;
+        } else {
+            document.getElementById("txResult").innerHTML = `<span style="color:red;">Erreur : ${JSON.stringify(data)}</span>`;
+        }
+    } catch(err){
+        console.error(err);
+        document.getElementById("txResult").innerHTML = `<span style="color:red;">Erreur lors de la transaction.</span>`;
+    }
+});
+</script>
+{% endblock %}

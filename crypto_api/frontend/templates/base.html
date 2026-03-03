@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}CryptoSite{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav>
+    <div>
+        <a href="/wallet/">Wallet</a>
+        <a href="/transactions/">Transactions</a>
+        <a href="/history/">Historique</a>
+    </div>
+    <div>
+        <a href="#" id="logoutBtn">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+<script>
+document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    window.location.href = "/login/";
+});
+</script>
+</body>
+</html>
